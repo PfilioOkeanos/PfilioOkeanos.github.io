@@ -1338,11 +1338,199 @@
   }
 }
 
+/* =========================================================
+   AUSTAUSCHBARER STYLE-BLOCK: DESIGN-POLITUR
+   Edlerer Gesamteindruck bei gleichem Aufbau:
+   Sternennebel im Hintergrund, Glas-Karten mit Lichtkante,
+   Verlaufs-Überschriften, Badges, weiche Einblendungen.
+   Figuren (Krankenwagen, Köpfe, Ranken) bleiben unverändert.
+   Zum Zurücksetzen diesen Block entfernen.
+   ========================================================= */
 
+:root {
+  --glas: rgba(16, 22, 36, 0.62);
+  --glas-kante: rgba(140, 190, 255, 0.18);
+  --glas-kante-hell: rgba(160, 220, 255, 0.42);
+  --verlauf: linear-gradient(120deg, #7cc4ff 0%, #b98cff 48%, #ff7ad9 100%);
+  --schrift: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
 
+body {
+  font-family: var(--schrift);
+  background:
+    radial-gradient(ellipse 60% 45% at 12% -5%, rgba(88, 166, 255, 0.20), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 92% 8%, rgba(255, 79, 216, 0.14), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(179, 107, 255, 0.14), transparent 70%),
+    #090c14;
+  -webkit-font-smoothing: antialiased;
+}
 
+/* Sternenfeld: bildschirmgroß und fest (keine seitenhohe animierte Ebene) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1px 1px at 28% 64%, rgba(200,225,255,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 47% 32%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 63% 78%, rgba(255,210,250,.6), transparent 60%),
+    radial-gradient(1px 1px at 78% 22%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 58%, rgba(190,220,255,.75), transparent 60%),
+    radial-gradient(1px 1px at 6% 84%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 38% 90%, rgba(255,255,255,.5), transparent 60%);
+  opacity: .7;
+  animation: politur-funkeln 9s ease-in-out infinite alternate;
+}
+@keyframes politur-funkeln { to { opacity: .35; } }
 
-    
+/* Kopfbereich */
+header { border-bottom: 0; position: relative; }
+header::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--glas-kante-hell), transparent);
+}
+.tag {
+  display: inline-flex; align-items: center; gap: .5rem;
+  color: #9fd2ff;
+  letter-spacing: .16em;
+  font-size: .78rem;
+}
+.tag::before {
+  content: ""; width: 1.6rem; height: 1px;
+  background: var(--verlauf);
+}
+.intro { line-height: 1.7; }
+
+/* Überschriften der Bereiche mit Verlauf */
+.section-head h2, .section > h2 {
+  background: var(--verlauf);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  letter-spacing: -.01em;
+}
+
+/* Social-Links als Glas-Chips */
+.links a {
+  background: var(--glas);
+  border-color: var(--glas-kante);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.links a:hover { border-color: var(--glas-kante-hell); color: #fff; box-shadow: 0 0 18px rgba(124, 196, 255, .22); }
+
+/* Knöpfe */
+.button { background: var(--glas); border-color: var(--glas-kante); }
+.button:hover { color: #fff; border-color: var(--glas-kante-hell); box-shadow: 0 0 22px rgba(124, 196, 255, .25); }
+.button.primary {
+  background: var(--verlauf);
+  border-color: transparent;
+  color: #0b0f1a;
+  font-weight: 600;
+  box-shadow: 0 8px 26px rgba(185, 140, 255, .35);
+}
+.button.primary:hover { color: #0b0f1a; filter: brightness(1.08); }
+
+/* Newest Work: Glas-Karte mit Lichtkante */
+.release-window { border-radius: 24px; box-shadow: 0 30px 90px rgba(0, 0, 0, .45); }
+.release-card {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(185, 140, 255, .10), transparent 70%),
+    linear-gradient(160deg, #0d1322, #070a12 70%);
+  border: 1px solid var(--glas-kante);
+  border-radius: 24px;
+}
+.release-media { border-radius: 16px; background: #04060b; }
+.release-media img { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.release-card:hover .release-media img { transform: scale(1.03); }
+/* Hochformat-Bilder füllen die Bildfläche ganz aus (keine Ränder) */
+.release-media img.release-bild--hoch { object-fit: cover; object-position: center 30%; }
+.release-arrow {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+}
+
+/* Badges als kleine Pillen */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--glas-kante);
+  border-radius: 999px;
+  background: rgba(124, 196, 255, .08);
+  color: #b9dcff;
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.badge:first-child { background: var(--verlauf); color: #0b0f1a; border-color: transparent; }
+
+/* Feature-Listen mit leuchtenden Punkten */
+.feature-list { padding-left: 0; list-style: none; }
+.feature-list li { position: relative; padding-left: 1.3rem; margin: .35rem 0; color: var(--muted); }
+.feature-list li::before {
+  content: ""; position: absolute; left: 0; top: .6em;
+  width: .45rem; height: .45rem; border-radius: 50%;
+  background: var(--verlauf);
+  box-shadow: 0 0 8px rgba(185, 140, 255, .7);
+}
+
+/* Projektkarten: Glas, Lichtkante, sanftes Anheben */
+.card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 25, 40, .85), rgba(9, 12, 20, .92));
+  border: 1px solid var(--glas-kante);
+  border-radius: 20px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .32);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), border-color .3s, box-shadow .3s;
+}
+a.card:hover {
+  transform: translateY(-6px);
+  border-color: var(--glas-kante-hell);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 1px rgba(160, 220, 255, .12), 0 0 34px rgba(124, 196, 255, .14);
+}
+.card .preview img { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+a.card:hover .preview img { transform: scale(1.06); }
+.card-status { color: #9fd2ff; letter-spacing: .02em; }
+
+/* Statusbereich als dezente Glasfläche */
+.section > h2 + p {
+  max-width: 760px;
+  padding: 18px 22px;
+  border: 1px solid var(--glas-kante);
+  border-radius: 16px;
+  background: var(--glas);
+  color: var(--muted);
+}
+
+/* Weiche Einblendung beim Scrollen (Skript am Seitenende setzt .ist-sichtbar) */
+.politur-einblenden { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.politur-einblenden.ist-sichtbar { opacity: 1; transform: none; }
+
+/* Handy */
+@media (max-width: 700px) {
+  .page { padding: 32px 16px; }
+  /* alle Karten sind so hoch wie die längste – Inhalt oben ausrichten statt verteilen */
+  .release-card { padding: 8px; border-radius: 20px; align-content: start; }
+  .release-copy { padding: 22px 16px; justify-content: flex-start; }
+  .release-media { min-height: 0; aspect-ratio: 2 / 3; max-height: 70vh; }
+  /* Pfeile auf Höhe des Bildes statt mitten über dem Text */
+  .release-arrow { top: min(35vh, 240px); }
+  .section-head { flex-direction: column; align-items: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .politur-einblenden { opacity: 1; transform: none; transition: none; }
+  .release-media img, .card, .card .preview img { transition: none; }
+}
+
   </style>
 
 
@@ -1615,9 +1803,9 @@
      ========================================================= -->
 <article class="release-card" id="release-aporia-weltenarchiv">
   <div class="release-media single">
-    <img
-      src="assets/img/aporia-weltenarchiv.jpg"
-      alt="Aporia Weltenarchiv – Startseite mit Galaxie, Suche und Archivmenü"
+    <img class="release-bild--hoch"
+      src="assets/img/aporia-weltenarchiv-hoch.jpg"
+      alt="Aporia – Begegnung aus Licht und Eis: eine leuchtende Gestalt über einem gefrorenen Meer"
       loading="lazy"
     />
   </div>
@@ -2947,6 +3135,31 @@
     releaseNext.addEventListener("click", () => moveReleaseCarousel(1));
   }
 </script>
-  
+
+<!-- =========================================================
+     AUSTAUSCHBARER SCRIPT-BLOCK: DESIGN-POLITUR · EINBLENDEN
+     Bereiche und Karten blenden beim Hineinscrollen weich ein.
+     Ohne JavaScript oder bei „Bewegung reduzieren“ ist alles sofort sichtbar.
+     ========================================================= -->
+<script>
+  (() => {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ziele = document.querySelectorAll(".section, .grid > .card");
+    const beob = new IntersectionObserver((eintraege) => {
+      for (const e of eintraege) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("ist-sichtbar");
+        beob.unobserve(e.target);
+      }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    ziele.forEach((el, i) => {
+      if (el.getBoundingClientRect().top < innerHeight) return;   // schon sichtbar: nicht verstecken
+      el.classList.add("politur-einblenden");
+      if (el.classList.contains("card")) el.style.transitionDelay = (i % 4) * 70 + "ms";
+      beob.observe(el);
+    });
+  })();
+</script>
+
 </body>
 </html>
